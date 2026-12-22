@@ -26,7 +26,7 @@ struct YouView:View {
                 }
                 GroupBox("About") {
                     VStack(alignment:.leading,spacing:8) {
-                        Text("Intentional for Mac · 0.1 preview")
+                        Text("Intentional · 0.1 preview")
                         Text("Built on the local Dayflow activity interface. Dayflow is MIT-licensed by Jerry Liu.").foregroundStyle(.secondary)
                         Link("Upstream Dayflow",destination:URL(string:"https://github.com/JerryZLiu/Dayflow")!)
                     }.frame(maxWidth:.infinity,alignment:.leading).padding(.vertical,8)

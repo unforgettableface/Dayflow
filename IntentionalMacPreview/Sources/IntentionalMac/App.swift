@@ -5,7 +5,7 @@ import AppKit
 @main struct IntentionalMacApp: App {
     @StateObject private var store=JournalStore()
     var body: some Scene {
-        WindowGroup("Intentional for Mac") {
+        WindowGroup("Intentional") {
             RootView(store:store)
                 .frame(minWidth:820,minHeight:600)
                 .task { await store.refresh() }
@@ -31,7 +31,12 @@ struct RootView: View {
         HStack(spacing:0) {
             VStack(alignment:.leading,spacing:18) {
                 HStack(spacing:8) {
-                    Circle().fill(AngularGradient(colors:[.purple,.blue,.mint,.orange,.pink,.purple],center:.center)).frame(width:27,height:27)
+                    if let url = Bundle.main.url(forResource: "AppIcon", withExtension: "icns"),
+                       let icon = NSImage(contentsOf: url) {
+                        Image(nsImage: icon).resizable().interpolation(.high).frame(width:29,height:29)
+                    } else {
+                        Circle().fill(AngularGradient(colors:[.purple,.blue,.mint,.orange,.pink,.purple],center:.center)).frame(width:27,height:27)
+                    }
                     Text("Intentional").font(.system(size:18,weight:.semibold,design:.serif))
                 }.padding(.bottom,10)
                 ForEach(Destination.allCases,id:\.self) { target in

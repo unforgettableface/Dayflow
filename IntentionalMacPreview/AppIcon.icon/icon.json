@@ -1,0 +1,45 @@
+{
+  "fill": {
+    "solid": "extended-srgb:0.97000,0.96500,0.95500,1.00000"
+  },
+  "groups": [
+    {
+      "layers": [
+        {
+          "glass": true,
+          "image-name": "04-cream.svg",
+          "name": "04-cream"
+        },
+        {
+          "glass": true,
+          "image-name": "03-teal.svg",
+          "name": "03-teal"
+        },
+        {
+          "glass": true,
+          "image-name": "02-coral.svg",
+          "name": "02-coral"
+        },
+        {
+          "glass": true,
+          "image-name": "01-blue.svg",
+          "name": "01-blue"
+        }
+      ],
+      "shadow": {
+        "kind": "neutral",
+        "opacity": 0.5
+      },
+      "translucency": {
+        "enabled": true,
+        "value": 0.5
+      }
+    }
+  ],
+  "supported-platforms": {
+    "squares": [
+      "iOS",
+      "macOS"
+    ]
+  }
+}
