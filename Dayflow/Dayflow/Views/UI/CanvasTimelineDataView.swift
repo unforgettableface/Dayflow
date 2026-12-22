@@ -64,6 +64,11 @@ struct CanvasTimelineDataView: View {
   @Environment(\.dayflowTheme) private var theme
   @State private var selectedCardId: String? = nil
   @State private var positionedActivities: [CanvasPositionedActivity] = []
+  private var visiblePositionedActivities: [CanvasPositionedActivity] {
+    positionedActivities.filter {
+      !timelineCardIsHidden($0.categoryName, mutedCategoryKeys: mutedCategoryKeys)
+    }
+  }
   @State private var recordingProjection: TimelineRecordingProjectionWindow?
   @State private var scrollGeometry = TimelineScrollGeometry()
   @State private var refreshTimer: Timer?
@@ -142,6 +147,13 @@ struct CanvasTimelineDataView: View {
         handleDayTimelineDidBecomeActive()
       }
       .onChange(of: weeklyHoursFrame) {
+        updateFooterState()
+      }
+      .onChange(of: mutedCategoryKeys) {
+        if let selectedActivity,
+          timelineCardIsHidden(selectedActivity.category, mutedCategoryKeys: mutedCategoryKeys) {
+          clearSelection()
+        }
         updateFooterState()
       }
   }
@@ -329,7 +341,7 @@ struct CanvasTimelineDataView: View {
           clearSelection()
         }
         .pointingHandCursor(enabled: selectedCardId != nil || selectedActivity != nil)
-      ForEach(Array(positionedActivities.enumerated()), id: \.element.id) { index, item in
+      ForEach(Array(visiblePositionedActivities.enumerated()), id: \.element.id) { index, item in
         let isVisible = cardEntranceProgress[item.id] ?? false
         CanvasActivityCard(
           title: item.title,
@@ -756,7 +768,7 @@ struct CanvasTimelineDataView: View {
       )
     }
 
-    var cardFrames = positionedActivities.map { item in
+    var cardFrames = visiblePositionedActivities.map { item in
       CGRect(
         x: cardsMinX,
         y: contentFrame.minY + item.yPosition,

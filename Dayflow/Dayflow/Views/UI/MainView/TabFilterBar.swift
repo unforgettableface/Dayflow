@@ -6,6 +6,11 @@ func categoryFilterKey(_ name: String) -> String {
   name.trimmingCharacters(in: .whitespacesAndNewlines).lowercased()
 }
 
+/// Idle can be fully hidden without changing ordinary category dimming.
+func timelineCardIsHidden(_ category: String, mutedCategoryKeys: Set<String>) -> Bool {
+  categoryFilterKey(category) == "idle" && mutedCategoryKeys.contains("idle")
+}
+
 struct TabFilterBar: View {
   let categories: [TimelineCategory]
   let idleCategory: TimelineCategory?

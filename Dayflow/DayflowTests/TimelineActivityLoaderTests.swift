@@ -82,3 +82,12 @@ final class TimelineActivityLoaderTests: XCTestCase {
     Date(timeIntervalSinceReferenceDate: TimeInterval(minute * 60))
   }
 }
+
+final class IntentionalIdleVisibilityTests: XCTestCase {
+  func testIdleHiddenOnlyWhenMuted() {
+    XCTAssertTrue(timelineCardIsHidden(" Idle ", mutedCategoryKeys: ["idle"]))
+    XCTAssertFalse(timelineCardIsHidden("Idle", mutedCategoryKeys: []))
+    XCTAssertFalse(timelineCardIsHidden("Personal", mutedCategoryKeys: ["idle", "personal"]))
+    XCTAssertFalse(timelineCardIsHidden("System", mutedCategoryKeys: ["idle", "system"]))
+  }
+}

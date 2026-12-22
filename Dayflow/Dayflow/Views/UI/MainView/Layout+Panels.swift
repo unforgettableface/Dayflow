@@ -170,7 +170,7 @@ extension MainView {
       TabFilterBar(
         categories: categoryStore.editableCategories,
         idleCategory: categoryStore.idleCategory,
-        mutedCategoryKeys: $mutedCategoryKeys,
+        mutedCategoryKeys: categoryFilterBinding,
         onManageCategories: { showCategoryEditor = true },
         onMoveCategory: { id, targetID in
           categoryStore.moveCategory(id: id, toPositionOf: targetID)
@@ -204,7 +204,7 @@ extension MainView {
             cardNormalVerticalPadding: TimelineCardLayout.normalVerticalPadding,
             cardHoverScale: TimelineCardLayout.hoverScale,
             cardPressedScale: TimelineCardLayout.pressedScale,
-            mutedCategoryKeys: mutedCategoryKeys
+            mutedCategoryKeys: effectiveMutedCategoryKeys
           )
           // Day is the zoomed-IN view (1/7 of a week). Entering Day feels
           // like diving into a single column: grow from 0.95 → 1 + fade in.
@@ -225,7 +225,7 @@ extension MainView {
             weeklyHoursFrame: weeklyHoursFrame,
             footerState: timelineFooterState,
             hideCardsForModeSwitch: hideWeekCardsDuringModeSwitch,
-            mutedCategoryKeys: mutedCategoryKeys
+            mutedCategoryKeys: effectiveMutedCategoryKeys
           )
           // Week is the zoomed-OUT view (7 days). Entering Week from Day
           // feels like pulling back: start at 1.05 (slightly too large) and

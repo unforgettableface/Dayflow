@@ -69,6 +69,11 @@ struct WeekTimelineGridView: View {
   var previewPositionedActivities: [WeekPositionedActivity]? = nil
 
   @State private var positionedActivities: [WeekPositionedActivity] = []
+  private var visiblePositionedActivities: [WeekPositionedActivity] {
+    positionedActivities.filter {
+      !timelineCardIsHidden($0.categoryName, mutedCategoryKeys: mutedCategoryKeys)
+    }
+  }
   @State private var recordingProjection: TimelineRecordingProjectionWindow?
   @State private var scrollGeometry = TimelineScrollGeometry()
   @State private var refreshTimer: Timer?
@@ -232,6 +237,16 @@ struct WeekTimelineGridView: View {
     .onChange(of: hideCardsForModeSwitch) {
       updateFooterState()
     }
+    .onChange(of: mutedCategoryKeys) {
+      if let selectedActivity,
+        timelineCardIsHidden(selectedActivity.category, mutedCategoryKeys: mutedCategoryKeys) {
+        onClearSelection()
+      }
+      if let hoveredCardID, !visiblePositionedActivities.contains(where: { $0.id == hoveredCardID }) {
+        self.hoveredCardID = nil
+      }
+      updateFooterState()
+    }
   }
 
   private func weekHeader(dayWidth: CGFloat) -> some View {
@@ -378,7 +393,7 @@ struct WeekTimelineGridView: View {
     let cardWidth = weekCardWidth(for: dayWidth)
 
     return ZStack(alignment: .topLeading) {
-      ForEach(positionedActivities) { item in
+      ForEach(visiblePositionedActivities) { item in
         let cardXPosition = weekCardXPosition(for: item.columnIndex, dayWidth: dayWidth)
         let isHov = hoveredCardID == item.id
         let cardEffectiveHeight = effectiveHeight(for: item)
@@ -652,7 +667,7 @@ struct WeekTimelineGridView: View {
     // Cards (and the status card) are hidden during the week -> day switch.
     var cardFrames: [CGRect] = []
     if !hideCardsForModeSwitch {
-      cardFrames = positionedActivities.map { item in
+      cardFrames = visiblePositionedActivities.map { item in
         CGRect(
           x: cardsMinX + CGFloat(item.columnIndex) * dayWidth + WeekTimelineConfig.cardLeadingGap,
           y: contentFrame.minY + item.yPosition,
@@ -741,7 +756,7 @@ struct WeekTimelineGridView: View {
 
   private func earliestContentYPosition(forDayAt dayIndex: Int) -> CGFloat? {
     let activityYPosition =
-      positionedActivities
+      visiblePositionedActivities
       .filter { $0.columnIndex == dayIndex }
       .map(\.yPosition)
       .min()
@@ -757,7 +772,7 @@ struct WeekTimelineGridView: View {
 
   private func earliestWeekContentYPosition() -> CGFloat? {
     let projectionYPosition = recordingProjection.map { calculateYPosition(for: $0.start) }
-    return [positionedActivities.map(\.yPosition).min(), projectionYPosition].compactMap { $0 }
+    return [visiblePositionedActivities.map(\.yPosition).min(), projectionYPosition].compactMap { $0 }
       .min()
   }
 

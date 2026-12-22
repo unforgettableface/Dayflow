@@ -70,8 +70,21 @@ struct MainView: View {
     from: timelineDisplayDate(from: Date()))
   @State var showCategoryEditor = false
   // Categories the user turned off in the chip row (keys from categoryFilterKey).
-  // Session-only on purpose: their cards are dimmed, not hidden.
+  // Other categories retain the existing session-only dimming behavior.
   @State var mutedCategoryKeys: Set<String> = []
+  @AppStorage("intentionalHideIdleTimelineCards") var hideIdleTimelineCards = true
+  var effectiveMutedCategoryKeys: Set<String> {
+    hideIdleTimelineCards ? mutedCategoryKeys.union(["idle"]) : mutedCategoryKeys.subtracting(["idle"])
+  }
+  var categoryFilterBinding: Binding<Set<String>> {
+    Binding(
+      get: { effectiveMutedCategoryKeys },
+      set: { keys in
+        hideIdleTimelineCards = keys.contains("idle")
+        mutedCategoryKeys = keys.subtracting(["idle"])
+      }
+    )
+  }
   @State var feedbackModalVisible = false
   @State var feedbackMessage: String = ""
   @State var feedbackShareLogs = true
