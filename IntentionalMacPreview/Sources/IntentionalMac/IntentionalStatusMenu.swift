@@ -13,29 +13,13 @@ struct IntentionalStatusIcon: View {
     var body: some View {
         if let url = Bundle.main.url(forResource: "AppIcon", withExtension: "icns"),
            let icon = NSImage(contentsOf: url) {
-            Image(nsImage: circular ? circularIcon(icon) : sizedIcon(icon))
+            Image(nsImage: circular ? CircularStatusMark.image() : sizedIcon(icon))
                 .renderingMode(.original)
                 .accessibilityLabel("Intentional")
         } else {
             Image(systemName: "calendar.day.timeline.left")
                 .accessibilityLabel("Intentional")
         }
-    }
-
-    private func circularIcon(_ icon: NSImage) -> NSImage {
-        let size = NSSize(width: 18, height: 18)
-        let image = NSImage(size: size, flipped: false) { rect in
-            NSGraphicsContext.saveGraphicsState()
-            NSBezierPath(ovalIn: rect).addClip()
-            // Trim the native icon's exterior padding so the four-color mark
-            // fills the circle without a tiny square border at menu bar scale.
-            icon.draw(in: rect.insetBy(dx: -1.5, dy: -1.5), from: .zero,
-                      operation: .sourceOver, fraction: 1)
-            NSGraphicsContext.restoreGraphicsState()
-            return true
-        }
-        image.isTemplate = false
-        return image
     }
 
     private func sizedIcon(_ icon: NSImage) -> NSImage {
