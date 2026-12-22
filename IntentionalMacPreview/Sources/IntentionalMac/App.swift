@@ -4,8 +4,9 @@ import AppKit
 
 @main struct IntentionalMacApp: App {
     @StateObject private var store=JournalStore()
+    @NSApplicationDelegateAdaptor(IntentionalAppDelegate.self) private var appDelegate
     var body: some Scene {
-        WindowGroup("Intentional") {
+        WindowGroup("Intentional", id: "journal") {
             RootView(store:store)
                 .frame(minWidth:820,minHeight:600)
                 .task { await store.refresh() }
@@ -17,6 +18,12 @@ import AppKit
                 Button("Go to Today") { Task { await store.jumpToday() } }.keyboardShortcut("t")
             }
         }
+        MenuBarExtra {
+            IntentionalStatusMenu(store: store)
+        } label: {
+            IntentionalStatusIcon()
+        }
+        .menuBarExtraStyle(.menu)
     }
 }
 enum Destination: String, CaseIterable { case today="Today", reflect="Reflect", you="You"
